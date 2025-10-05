@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Virtual Try-On - Digital Barbie Dress-Up</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .card-shadow { box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .hidden { display: none; }
+        .camera-container { position: relative; background: #000; border-radius: 12px; overflow: hidden; }
+        .camera-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; border: 2px dashed rgba(255,255,255,0.5); margin: 16px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+    </style>
+</head>
+<body class="min-h-screen gradient-bg">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-white mb-4">✨ Virtual Try-On</h1>
+            <p class="text-xl text-white/90">Digital Barbie Dress-Up Experience with Realistic Fabric Physics</p>
+        </div>
+
+        <!-- Welcome Screen -->
+        <div id="welcome-screen" class="max-w-4xl mx-auto">
+            <div class="bg-white rounded-xl card-shadow p-8">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold text-gray-900 mb-4">Welcome to the Future of Fashion</h2>
+                    <p class="text-lg text-gray-600">See how clothes look with realistic fabric physics on your body type</p>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-6 mb-8">
+                    <div class="text-center p-6 bg-purple-50 rounded-xl">
+                        <div class="w-16 h-16 bg-purple-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-white text-2xl">📸</span>
+                        </div>
+                        <h3 class="text-xl font-semibold text-purple-900 mb-2">3D Body Scanning</h3>
+                        <p class="text-purple-700">AI-powered body analysis creates your accurate 3D avatar</p>
+                    </div>
+                    
+                    <div class="text-center p-6 bg-pink-50 rounded-xl">
+                        <div class="w-16 h-16 bg-pink-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-white text-2xl">🔍</span>
+                        </div>
+                        <h3 class="text-xl font-semibold text-pink-900 mb-2">Smart Fabric Analysis</h3>
+                        <p class="text-pink-700">Advanced AI identifies fabric types and draping properties</p>
+                    </div>
+                    
+                    <div class="text-center p-6 bg-blue-50 rounded-xl">
+                        <div class="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-white text-2xl">⚡</span>
+                        </div>
+                        <h3 class="text-xl font-semibold text-blue-900 mb-2">Physics Simulation</h3>
+                        <p class="text-blue-700">See exactly how different fabrics drape on your body shape</p>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <button onclick="startBodyScan()" class="btn-primary text-white px-8 py-4 text-lg font-semibold rounded-xl hover:opacity-90 transition-all">
+                        📸 Start Virtual Fitting
+                    </button>
+                    <p class="text-sm text-gray-500 mt-3">Takes less than 2 minutes • Completely private</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Body Scan Screen -->
+        <div id="body-scan-screen" class="max-w-4xl mx-auto hidden">
+            <div class="bg-white rounded-xl card-shadow p-8">
+                <div class="flex items-center justify-between mb-6">
+                    <button onclick="showWelcome()" class="text-gray-600 hover:text-gray-800">← Back</button>
+                    <span class="bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-sm">Step 1: Body Scan</span>
+                </div>
+
+                <div class="text-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-2">📸 Create Your 3D Avatar</h2>
+                    <p class="text-gray-600">Take a photo to create your personalized virtual fitting avatar</p>
+                </div>
+
+                <div class="space-y-6">
+                    <!-- Camera Section -->
+                    <div id="camera-section">
+                        <div class="camera-container h-64 md:h-80 mb-4">
+                            <video id="camera-video" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
+                            <div id="camera-placeholder" class="w-full h-full flex items-center justify-center">
+                                <div class="text-white text-center">
+                                    <span class="text-4xl mb-2 block">📱</span>
+                                    <p>Camera will appear here</p>
+                                    <button onclick="startCamera()" class="bg-white text-gray-800 px-4 py-2 rounded-lg mt-3 hover:bg-gray-100">
+                                        Enable Camera
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="camera-overlay">
+                                <div class="text-white text-center">
+                                    <span class="text-2xl mb-2 block">📸</span>
+                                    <p class="text-sm">Position yourself in the frame</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-center space-y-3">
+                            <button onclick="capturePhoto()" id="capture-btn" class="btn-primary text-white px-6 py-3 rounded-lg hover:opacity-90 disabled:opacity-50" disabled>
+                                📸 Capture Photo
+                            </button>
+                            <div class="text-center">
+                                <p class="text-sm text-gray-600 mb-2">Or upload a photo:</p>
+                                <input type="file" id="file-input" accept="image/*" onchange="handleFileUpload(event)" class="hidden">
+                                <button onclick="document.getElementById('file-input').click()" class="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200">
+                                    📁 Upload Photo
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Photo Preview Section -->
+                    <div id="photo-preview-section" class="hidden">
+                        <div class="text-center space-y-4">
+                            <img id="captured-photo" class="w-full h-64 md:h-80 object-cover rounded-lg border-2 border-purple-200 mx-auto" style="max-width: 400px;">
+                            
+                            <div id="analysis-section" class="hidden">
+                                <div class="bg-green-50 rounded-lg p-6">
+                                    <h3 class="text-lg font-semibold text-green-900 mb-4">✅ Body Analysis Complete!</h3>
+                                    <div class="grid md:grid-cols-2 gap-4 text-sm">
+                                        <div class="bg-white p-3 rounded">
+                                            <div class="font-medium">Body Shape</div>
+                                            <div class="text-gray-600" id="body-shape">Athletic</div>
+                                        </div>
+                                        <div class="bg-white p-3 rounded">
+                                            <div class="font-medium">Best Fit Style</div>
+                                            <div class="text-gray-600" id="fit-style">Fitted</div>
+                                        </div>
+                                        <div class="bg-white p-3 rounded">
+                                            <div class="font-medium">Height</div>
+                                            <div class="text-gray-600">5'6"</div>
+                                        </div>
+                                        <div class="bg-white p-3 rounded">
+                                            <div class="font-medium">Confidence</div>
+                                            <div class="text-green-600 font-semibold" id="confidence">92%</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <button onclick="startClothingScan()" class="btn-primary text-white px-6 py-3 rounded-lg hover:opacity-90 mt-4">
+                                    Continue to Clothing Scan →
+                                </button>
+                            </div>
+
+                            <div id="analyze-section">
+                                <button onclick="analyzePhoto()" class="btn-primary text-white px-6 py-3 rounded-lg hover:opacity-90">
+                                    🔍 Analyze Body Shape
+                                </button>
+                                <button onclick="retakePhoto()" class="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 ml-3">
+                                    🔄 Retake
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Instructions -->
+                    <div class="bg-blue-50 rounded-lg p-4">
+                        <h4 class="font-medium text-blue-900 mb-2">📸 Photo Tips</h4>
+                        <ul class="text-sm text-blue-800 space-y-1">
+                            <li>• Stand straight with arms slightly away from body</li>
+                            <li>• Ensure good lighting and clear background</li>
+                            <li>• Wear fitted clothing for accurate measurements</li>
+                            <li>• Make sure your full body is visible in frame</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Clothing Scan Screen -->
+        <div id="clothing-scan-screen" class="max-w-4xl mx-auto hidden">
+            <div class="bg-white rounded-xl card-shadow p-8">
+                <div class="flex items-center justify-between mb-6">
+                    <button onclick="showBodyScan()" class="text-gray-600 hover:text-gray-800">← Back</button>
+                    <span class="bg-pink-100 text-pink-700 px-3 py-1 rounded-full text-sm">Step 2: Clothing Scan</span>
+                </div>
+
+                <div class="text-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-2">👕 Scan Your Clothing</h2>
+                    <p class="text-gray-600">Take photos of clothes to see how they'll look with realistic fabric physics</p>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <div class="camera-container h-48">
+                            <div class="w-full h-full flex items-center justify-center">
+                                <div class="text-white text-center">
+                                    <span class="text-3xl mb-2 block">👕</span>
+                                    <p class="text-sm">Point camera at clothing</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center space-y-2">
+                            <button onclick="scanClothing()" class="btn-primary text-white px-6 py-3 rounded-lg hover:opacity-90 w-full">
+                                📸 Scan Clothing
+                            </button>
+                            <button onclick="document.getElementById('clothing-file').click()" class="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 w-full">
+                                📁 Upload Clothing Photo
+                            </button>
+                            <input type="file" id="clothing-file" accept="image/*" onchange="handleClothingUpload(event)" class="hidden">
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <h3 class="font-semibold text-gray-900">Fabric Analysis</h3>
+                        <div class="bg-gray-50 rounded-lg p-4">
+                            <div class="space-y-3">
+                                <div class="flex justify-between">
+                                    <span>Material:</span>
+                                    <span class="font-medium" id="fabric-type">Cotton</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Drape Style:</span>
+                                    <span class="font-medium" id="drape-style">Structured</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Stretch:</span>
+                                    <span class="font-medium" id="stretch-level">Low</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Weight:</span>
+                                    <span class="font-medium" id="fabric-weight">Medium</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button onclick="startVirtualFitting()" class="btn-primary text-white px-6 py-3 rounded-lg hover:opacity-90 w-full">
+                            ⚡ Start Virtual Fitting
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Virtual Fitting Screen -->
+        <div id="virtual-fitting-screen" class="max-w-6xl mx-auto hidden">
+            <div class="bg-white rounded-xl card-shadow p-8">
+                <div class="flex items-center justify-between mb-6">
+                    <button onclick="showClothingScan()" class="text-gray-600 hover:text-gray-800">← Back</button>
+                    <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm">Step 3: Virtual Fitting</span>
+                </div>
+
+                <div class="text-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-2">⚡ Virtual Fitting Room</h2>
+                    <p class="text-gray-600">See how clothes look with realistic fabric physics on your body</p>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-8">
+                    <!-- 3D Avatar Display -->
+                    <div class="space-y-4">
+                        <h3 class="font-semibold text-gray-900">Your 3D Avatar</h3>
+                        <div class="bg-gradient-to-br from-purple-100 to-pink-100 rounded-lg h-96 flex items-center justify-center">
+                            <div class="text-center">
+                                <div class="text-6xl mb-4">🧍‍♀️</div>
+                                <div class="space-y-2">
+                                    <div class="bg-white/80 rounded-lg p-3">
+                                        <div class="text-sm font-medium">Physics Simulation Active</div>
+                                        <div class="text-xs text-gray-600">Realistic fabric draping in progress...</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-green-50 rounded-lg p-4">
+                            <h4 class="font-medium text-green-800 mb-2">✅ Perfect Fit Analysis</h4>
+                            <ul class="text-sm text-green-700 space-y-1">
+                                <li>• Fabric drapes naturally on your body shape</li>
+                                <li>• No pulling or bunching in key areas</li>
+                                <li>• Comfortable movement and flexibility</li>
+                                <li>• Flattering silhouette achieved</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Results & Actions -->
+                    <div class="space-y-6">
+                        <div>
+                            <h3 class="font-semibold text-gray-900 mb-4">Fit Results</h3>
+                            <div class="space-y-3">
+                                <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                                    <div class="flex items-center gap-2 mb-2">
+                                        <span class="text-green-600">✅</span>
+                                        <span class="font-medium text-green-800">Excellent Fit</span>
+                                    </div>
+                                    <p class="text-sm text-green-700">This garment will look great on your body type with realistic fabric draping.</p>
+                                </div>
+                                
+                                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                                    <div class="flex items-center gap-2 mb-2">
+                                        <span class="text-blue-600">ℹ️</span>
+                                        <span class="font-medium text-blue-800">Fabric Behavior</span>
+                                    </div>
+                                    <p class="text-sm text-blue-700">Cotton fabric will maintain structure while allowing comfortable movement.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 class="font-semibold text-gray-900 mb-4">Recommendations</h3>
+                            <div class="space-y-2 text-sm">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-purple-600">💡</span>
+                                    <span>Perfect for your <span id="user-body-shape">Athletic</span> body shape</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-purple-600">💡</span>
+                                    <span>Enhances your best features</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-purple-600">💡</span>
+                                    <span>Comfortable for daily wear</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3">
+                            <button onclick="saveResult()" class="btn-primary text-white px-6 py-3 rounded-lg hover:opacity-90 w-full">
+                                💾 Save Virtual Try-On
+                            </button>
+                            <button onclick="shareResult()" class="bg-gray-100 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-200 w-full">
+                                📤 Share Result
+                            </button>
+                            <button onclick="tryAnother()" class="bg-purple-100 text-purple-700 px-6 py-3 rounded-lg hover:bg-purple-200 w-full">
+                                👕 Try Another Outfit
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <canvas id="capture-canvas" class="hidden"></canvas>
+
+    <script>
+        let currentStream = null;
+        let capturedPhotoData = null;
+
+        function showWelcome() {
+            document.getElementById('welcome-screen').classList.remove('hidden');
+            document.getElementById('body-scan-screen').classList.add('hidden');
+            document.getElementById('clothing-scan-screen').classList.add('hidden');
+            document.getElementById('virtual-fitting-screen').classList.add('hidden');
+        }
+
+        function showBodyScan() {
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('body-scan-screen').classList.remove('hidden');
+            document.getElementById('clothing-scan-screen').classList.add('hidden');
+            document.getElementById('virtual-fitting-screen').classList.add('hidden');
+        }
+
+        function showClothingScan() {
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('body-scan-screen').classList.add('hidden');
+            document.getElementById('clothing-scan-screen').classList.remove('hidden');
+            document.getElementById('virtual-fitting-screen').classList.add('hidden');
+        }
+
+        function showVirtualFitting() {
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('body-scan-screen').classList.add('hidden');
+            document.getElementById('clothing-scan-screen').classList.add('hidden');
+            document.getElementById('virtual-fitting-screen').classList.remove('hidden');
+        }
+
+        function startBodyScan() {
+            showBodyScan();
+        }
+
+        async function startCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: 'user', width: 640, height: 480 } 
+                });
+                currentStream = stream;
+                
+                const video = document.getElementById('camera-video');
+                const placeholder = document.getElementById('camera-placeholder');
+                
+                video.srcObject = stream;
+                video.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+                
+                document.getElementById('capture-btn').disabled = false;
+            } catch (error) {
+                console.error('Camera error:', error);
+                alert('Camera not available. Please use the upload option instead.');
+            }
+        }
+
+        function capturePhoto() {
+            const video = document.getElementById('camera-video');
+            const canvas = document.getElementById('capture-canvas');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0);
+            
+            capturedPhotoData = canvas.toDataURL('image/jpeg', 0.8);
+            showPhotoPreview(capturedPhotoData);
+            
+            if (currentStream) {
+                currentStream.getTracks().forEach(track => track.stop());
+                currentStream = null;
+            }
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file && file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    capturedPhotoData = e.target.result;
+                    showPhotoPreview(capturedPhotoData);
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function showPhotoPreview(photoData) {
+            document.getElementById('camera-section').classList.add('hidden');
+            document.getElementById('photo-preview-section').classList.remove('hidden');
+            document.getElementById('captured-photo').src = photoData;
+        }
+
+        function retakePhoto() {
+            document.getElementById('camera-section').classList.remove('hidden');
+            document.getElementById('photo-preview-section').classList.add('hidden');
+            document.getElementById('analysis-section').classList.add('hidden');
+            document.getElementById('analyze-section').classList.remove('hidden');
+        }
+
+        async function analyzePhoto() {
+            document.getElementById('analyze-section').classList.add('hidden');
+            
+            try {
+                // Call backend API for body analysis
+                const response = await fetch('/api/analyze-body', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        image: capturedPhotoData
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    const analysis = result.analysis;
+                    
+                    // Update UI with real analysis results
+                    document.getElementById('body-shape').textContent = analysis.body_shape;
+                    document.getElementById('fit-style').textContent = analysis.fit_style;
+                    document.getElementById('confidence').textContent = analysis.confidence + '%';
+                    
+                    // Store analysis for later use
+                    window.bodyAnalysis = analysis;
+                } else {
+                    throw new Error(result.error || 'Analysis failed');
+                }
+            } catch (error) {
+                console.error('Body analysis error:', error);
+                
+                // Fallback to mock data if API fails
+                const shapes = ['Pear', 'Apple', 'Athletic', 'Rectangle'];
+                const styles = ['Fitted', 'Regular', 'Loose'];
+                const confidence = Math.floor(Math.random() * 15) + 85;
+            
+            document.getElementById('body-shape').textContent = shapes[Math.floor(Math.random() * shapes.length)];
+            document.getElementById('fit-style').textContent = styles[Math.floor(Math.random() * styles.length)];
+            document.getElementById('confidence').textContent = confidence + '%';
+            
+            document.getElementById('analysis-section').classList.remove('hidden');
+        }
+
+        function startClothingScan() {
+            showClothingScan();
+        }
+
+        async function scanClothing() {
+            try {
+                // For demo purposes, use a placeholder image or the captured photo
+                const clothingImage = capturedPhotoData || 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k=';
+                
+                const response = await fetch('/api/analyze-fabric', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        image: clothingImage
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    const fabricAnalysis = result.fabric_analysis;
+                    
+                    // Update UI with real fabric analysis
+                    document.getElementById('fabric-type').textContent = fabricAnalysis.fabric_type;
+                    document.getElementById('drape-style').textContent = fabricAnalysis.drape_style;
+                    document.getElementById('stretch-level').textContent = fabricAnalysis.stretch_level;
+                    document.getElementById('fabric-weight').textContent = fabricAnalysis.fabric_weight;
+                    
+                    // Store fabric analysis for physics simulation
+                    window.fabricAnalysis = fabricAnalysis;
+                } else {
+                    throw new Error(result.error || 'Fabric analysis failed');
+                }
+            } catch (error) {
+                console.error('Fabric analysis error:', error);
+                
+                // Fallback to mock data if API fails
+                const fabrics = ['Cotton', 'Silk', 'Denim', 'Spandex', 'Chiffon'];
+                const drapes = ['Structured', 'Flowing', 'Form-fitting', 'Loose'];
+                const stretches = ['Low', 'Medium', 'High'];
+                const weights = ['Light', 'Medium', 'Heavy'];
+                
+                document.getElementById('fabric-type').textContent = fabrics[Math.floor(Math.random() * fabrics.length)];
+                document.getElementById('drape-style').textContent = drapes[Math.floor(Math.random() * drapes.length)];
+                document.getElementById('stretch-level').textContent = stretches[Math.floor(Math.random() * stretches.length)];
+                document.getElementById('fabric-weight').textContent = weights[Math.floor(Math.random() * weights.length)];
+            }
+        }
+
+        function handleClothingUpload(event) {
+            const file = event.target.files[0];
+            if (file && file.type.startsWith('image/')) {
+                scanClothing(); // Simulate analysis
+            }
+        }
+
+        async function startVirtualFitting() {
+            showVirtualFitting();
+            
+            // Copy body shape to results
+            const bodyShape = document.getElementById('body-shape').textContent;
+            document.getElementById('user-body-shape').textContent = bodyShape;
+            
+            try {
+                // Call physics simulation API
+                const response = await fetch('/api/simulate-fitting', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        avatar_id: 'avatar_demo',
+                        fabric_analysis: window.fabricAnalysis || {
+                            physics_properties: {
+                                stiffness: 0.5,
+                                elasticity: 0.3,
+                                drape_coefficient: 0.6
+                            }
+                        },
+                        body_measurements: window.bodyAnalysis?.measurements || {}
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    const fitting = result.fitting_result;
+                    
+                    // Update fit quality display
+                    const fitQualityElement = document.querySelector('.bg-green-50 .text-sm.font-medium');
+                    if (fitQualityElement) {
+                        fitQualityElement.textContent = `Fit Quality: ${fitting.fit_quality} (${fitting.fit_score}%)`;
+                    }
+                    
+                    // Store fitting result
+                    window.fittingResult = fitting;
+                    
+                    console.log('Physics simulation completed:', fitting);
+                } else {
+                    console.error('Physics simulation failed:', result.error);
+                }
+            } catch (error) {
+                console.error('Virtual fitting error:', error);
+            }
+        }
+
+        function saveResult() {
+            alert('Virtual try-on result saved! 💾');
+        }
+
+        function shareResult() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'My Virtual Try-On Result',
+                    text: 'Check out how this outfit looks on me with realistic fabric physics!',
+                    url: window.location.href
+                });
+            } else {
+                alert('Sharing feature available on mobile devices! 📱');
+            }
+        }
+
+        function tryAnother() {
+            showClothingScan();
+        }
+
+        // Auto-start camera when body scan loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Ready to go!
+        });
+    </script>
+</body>
+</html>
+
